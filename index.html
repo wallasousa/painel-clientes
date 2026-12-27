@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Painel do Proprietário — Gestão de Clientes</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #263554;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --ok: #16a34a;
+      --ok-bg: rgba(22, 163, 74, 0.16);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --err: #ef4444;
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.05rem; color: #fff;
+    }
+    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 800; }
+    .brand p { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .kpi-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; margin-top: 4px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    button {
+      border: none; border-radius: 9px; padding: 10px 14px;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      transition: 0.15s; color: #fff;
+    }
+    .btn-pri { background: var(--primary); }
+    .btn-pri:hover { background: var(--primary-hover); }
+    .btn-ok { background: var(--ok); }
+    .btn-warn { background: var(--warn); color: #0b1220; }
+    .btn-err { background: var(--err); }
+    .btn-sec { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; }
+    .btn-full { width: 100%; margin-top: 10px; }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .b-ok { background: var(--ok-bg); color: #4ade80; }
+    .b-warn { background: var(--warn-bg); color: #fbbf24; }
+    .b-err { background: var(--err-bg); color: #f87171; }
+
+    .cli-list { display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; margin-top: 10px; }
+    .cli-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .cli-item:hover { border-color: var(--primary); }
+    .cli-item.active { border-color: var(--primary); background: var(--surface-2); }
+    .cli-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .cli-name { font-weight: 700; font-size: 0.92rem; }
+    .cli-meta { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+
+    .mod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .mod-chk {
+      display: flex; align-items: center; gap: 9px;
+      background: var(--bg); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.84rem; cursor: pointer; margin: 0; color: var(--text);
+    }
+    .mod-chk input { width: 17px; height: 17px; accent-color: var(--ok); cursor: pointer; }
+
+    .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .status-bar {
+      margin-top: 10px; padding: 10px 12px; border-radius: 9px;
+      font-size: 0.84rem; font-weight: 600; display: none;
+    }
+    .status-ok { background: var(--ok-bg); color: #4ade80; border: 1px solid rgba(74,222,128,0.25); }
+    .status-err { background: var(--err-bg); color: #f87171; border: 1px solid rgba(248,113,113,0.25); }
+    .status-info { background: rgba(59,130,246,0.16); color: #93c5fd; border: 1px solid rgba(147,197,253,0.25); }
+
+    .conn-toggle { font-size: 0.78rem; color: #93c5fd; cursor: pointer; text-decoration: underline; }
+    .empty-msg { color: var(--muted); font-size: 0.88rem; text-align: center; padding: 26px 10px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">WS</div>
+      <div>
+        <h1>Painel do Proprietário</h1>
+        <p>Gestão remota de assinaturas e recursos dos clientes</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span id="badgeConexao" class="badge b-warn">Desconectado</span>
+      <button class="btn-sec btn-sm" id="btnMostrarConfig" onclick="toggleConfig()" style="display:none;">Conexão</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- CARD DE CONEXÃO -->
+    <div class="card" id="cardConexao">
+      <div class="card-title">
+        <span>Acesso ao Repositório de Licenças</span>
+        <button class="btn-sec btn-sm" onclick="limparChaveSalva()">Limpar Chave Salva</button>
+      </div>
+      <div class="row">
+        <div>
+          <label>Usuário do GitHub</label>
+          <input id="ghOwner" value="wallasousa" />
+        </div>
+        <div>
+          <label>Repositório Privado do PDV</label>
+          <input id="ghRepo" value="pdv-lanchonete" />
+        </div>
+      </div>
+      <label>Sua Chave de Acesso do GitHub (fica salva apenas neste aparelho)</label>
+      <input type="password" id="ghToken" placeholder="Cole sua chave ghp_... ou github_pat_..." onkeydown="if(event.key==='Enter') carregarLicencas()" />
+      <button class="btn-pri btn-full" onclick="carregarLicencas()">Conectar e Carregar Clientes</button>
+      <div id="statusMsg" class="status-bar"></div>
+    </div>
+
+    <!-- ÁREA PRINCIPAL (SÓ APARECE APÓS CONECTAR) -->
+    <div id="areaGestao" style="display:none;">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl">Total de Clientes</div><div class="kpi-val" id="kpiTotal">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Em Dia</div><div class="kpi-val" id="kpiAtivos" style="color:#4ade80;">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Vencendo em Breve</div><div class="kpi-val" id="kpiVencendo" style="color:#fbbf24;">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Vencidos / Suspensos</div><div class="kpi-val" id="kpiVencidos" style="color:#f87171;">0</div></div>
+      </div>
+
+      <div class="main-grid">
+        <!-- LISTA DE CLIENTES -->
+        <div class="card">
+          <div class="card-title">
+            <span>Meus Clientes</span>
+            <button class="btn-ok btn-sm" onclick="novoCliente()">+ Novo</button>
+          </div>
+          <input id="buscaCliente" placeholder="Buscar por nome ou código..." oninput="renderizarListaClientes()" />
+          <div class="cli-list" id="listaClientes"></div>
+          <button class="btn-sec btn-full btn-sm" onclick="carregarLicencas()">Recarregar Lista do GitHub</button>
+        </div>
+
+        <!-- EDITOR DO CLIENTE SELECIONADO -->
+        <div class="card" id="cardEditor">
+          <div class="empty-msg" id="editorVazio">Selecione um cliente à esquerda ou clique em <b>+ Novo</b> para configurar.</div>
+          <div id="editorForm" style="display:none;">
+            <div class="card-title">
+              <span id="editorTitulo">Editando Cliente</span>
+              <span id="editorBadgeStatus" class="badge b-ok">Ativo</span>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Nome do Estabelecimento</label>
+                <input id="cliNome" placeholder="Ex: Lanchonete do Saulo" />
+              </div>
+              <div>
+                <label>Situação da Assinatura</label>
+                <select id="cliAtiva">
+                  <option value="true">Ativa (Liberada)</option>
+                  <option value="false">Suspensa (Bloqueio de Recursos)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Plano Contratado</label>
+                <select id="cliPlano" onchange="aplicarPresetPlano(this.value)">
+                  <option value="basico">Plano Básico</option>
+                  <option value="profissional">Plano Profissional</option>
+                  <option value="enterprise">Plano Completo + Nota Fiscal</option>
+                </select>
+              </div>
+              <div>
+                <label>Avisar quantos dias antes do vencimento?</label>
+                <input type="number" id="cliDiasAviso" value="5" min="1" max="30" />
+              </div>
+            </div>
+
+            <div class="row" style="align-items:end;">
+              <div>
+                <label>Data de Vencimento da Mensalidade</label>
+                <input type="date" id="cliVenc" />
+              </div>
+              <div>
+                <button class="btn-sec btn-full" type="button" onclick="renovarMais30Dias()">+ Renovar +30 Dias</button>
+              </div>
+            </div>
+
+            <label>Mensagem de Aviso no Topo do PDV (opcional)</label>
+            <input id="cliMsg" placeholder="Ex: Sua assinatura vence em breve. Regularize para manter tudo ativo." />
+
+            <label style="margin-top:14px;">Recursos Liberados para este Cliente</label>
+            <div class="preset-bar">
+              <button class="btn-sec btn-sm" type="button" onclick="aplicarPresetPlano('basico')">Marcar Básico</button>
+              <button class="btn-sec btn-sm" type="button" onclick="aplicarPresetPlano('profissional')">Marcar Profissional</button>
+              <button class="btn-sec btn-sm" type="button" onclick="aplicarPresetPlano('enterprise')">Marcar Tudo + Fiscal</button>
+            </div>
+            <div class="mod-grid" id="gridModulosCli"></div>
+
+            <div id="statusSalvar" class="status-bar"></div>
+            <div class="row" style="margin-top:14px;">
+              <button class="btn-ok" type="button" onclick="salvarNoGitHub()">Salvar Alterações no GitHub</button>
+              <button class="btn-err" type="button" onclick="excluirClienteAtual()">Remover Cliente</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NOMES_MOD = {
+      mod_almoco: "Almoço / Marmitex",
+      mod_mesas: "Mesas e Comandas",
+      mod_dashboard: "Painel Gerencial",
+      mod_whatsapp: "WhatsApp Automático",
+      mod_estoque: "Controle de Estoque",
+      mod_impressora: "Impressora Térmica",
+      mod_maquininha: "Maquininha / Pix",
+      mod_qrcode: "Leitor Código / QR",
+      mod_fiscal_nfce: "Nota Fiscal (NFC-e)"
+    };
+
+    const PRESETS = {
+      basico: { mod_almoco: false, mod_mesas: false, mod_dashboard: false, mod_whatsapp: false, mod_estoque: true, mod_impressora: true, mod_maquininha: false, mod_qrcode: true, mod_fiscal_nfce: false },
+      profissional: { mod_almoco: true, mod_mesas: true, mod_dashboard: true, mod_whatsapp: true, mod_estoque: true, mod_impressora: true, mod_maquininha: true, mod_qrcode: true, mod_fiscal_nfce: false },
+      enterprise: { mod_almoco: true, mod_mesas: true, mod_dashboard: true, mod_whatsapp: true, mod_estoque: true, mod_impressora: true, mod_maquininha: true, mod_qrcode: true, mod_fiscal_nfce: true }
+    };
+
+    let licencasObj = {};
+    let arquivoSha = "";
+    let clienteSelecionado = "";
+
+    // Restaura credenciais salvas apenas no navegador local deste aparelho
+    document.getElementById("ghOwner").value = localStorage.getItem("prop_gh_owner") || "wallasousa";
+    document.getElementById("ghRepo").value = localStorage.getItem("prop_gh_repo") || "pdv-lanchonete";
+    document.getElementById("ghToken").value = localStorage.getItem("prop_gh_token") || "";
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function fromBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\s/g, ""));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function mostrarStatus(idEl, texto, tipo = "info") {
+      const el = document.getElementById(idEl);
+      el.className = "status-bar status-" + tipo;
+      el.textContent = texto;
+      el.style.display = "block";
+    }
+
+    function toggleConfig() {
+      const card = document.getElementById("cardConexao");
+      card.style.display = card.style.display === "none" ? "block" : "none";
+    }
+
+    function limparChaveSalva() {
+      localStorage.removeItem("prop_gh_token");
+      document.getElementById("ghToken").value = "";
+      mostrarStatus("statusMsg", "Chave removida deste aparelho.", "info");
+    }
+
+    function avaliarSituacao(cli) {
+      if (cli.ativa === false) return { tipo: "err", label: "Suspenso", categoria: "vencido" };
+      if (!cli.data_vencimento) return { tipo: "ok", label: "Ativo", categoria: "ativo" };
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      const venc = new Date(cli.data_vencimento + "T00:00:00");
+      const diff = Math.round((venc - hoje) / 86400000);
+      const aviso = parseInt(cli.dias_aviso || 5, 10);
+      if (diff < 0) return { tipo: "err", label: `Vencido há ${Math.abs(diff)}d`, categoria: "vencido" };
+      if (diff === 0) return { tipo: "warn", label: "Vence hoje", categoria: "vencendo" };
+      if (diff <= aviso) return { tipo: "warn", label: `Vence em ${diff}d`, categoria: "vencendo" };
+      return { tipo: "ok", label: `Em dia (${diff}d)`, categoria: "ativo" };
+    }
+
+    function formatarDataBr(iso) {
+      if (!iso || iso.length < 10) return "Sem data";
+      const [y, m, d] = iso.slice(0, 10).split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    async function carregarLicencas() {
+      const owner = document.getElementById("ghOwner").value.trim();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const token = document.getElementById("ghToken").value.trim();
+      if (!owner || !repo || !token) {
+        mostrarStatus("statusMsg", "Preencha usuário, repositório e sua chave de acesso.", "err");
+        return;
+      }
+
+      localStorage.setItem("prop_gh_owner", owner);
+      localStorage.setItem("prop_gh_repo", repo);
+      localStorage.setItem("prop_gh_token", token);
+      mostrarStatus("statusMsg", "Conectando ao GitHub e buscando licencas.json...", "info");
+
+      try {
+        const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/licencas.json`, {
+          headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
+        });
+
+        if (r.status === 404) {
+          arquivoSha = "";
+          licencasObj = {
+            "LANCHONETE-01": {
+              cliente_nome: "Lanchonete Piloto",
+              ativa: true,
+              plano: "profissional",
+              data_vencimento: dataDaquiADias(30),
+              dias_aviso: 5,
+              mensagem: "Sua assinatura vence em breve. Regularize para manter os recursos ativos.",
+              modulos: { ...PRESETS.profissional }
+            }
+          };
+          mostrarStatus("statusMsg", "Conectado! licencas.json ainda não existia; clique em Salvar para criá-lo.", "info");
+        } else if (!r.ok) {
+          throw new Error(`Erro HTTP ${r.status}. Confira se o usuário (${owner}), repositório (${repo}) e chave estão corretos.`);
+        } else {
+          const meta = await r.json();
+          arquivoSha = meta.sha;
+          licencasObj = JSON.parse(fromBase64Utf8(meta.content));
+          mostrarStatus("statusMsg", "Conectado com sucesso!", "ok");
+        }
+
+        document.getElementById("badgeConexao").className = "badge b-ok";
+        document.getElementById("badgeConexao").textContent = "Conectado";
+        document.getElementById("btnMostrarConfig").style.display = "inline-block";
+        document.getElementById("cardConexao").style.display = "none";
+        document.getElementById("areaGestao").style.display = "block";
+
+        const chaves = Object.keys(licencasObj);
+        if (!clienteSelecionado || !licencasObj[clienteSelecionado]) {
+          clienteSelecionado = chaves[0] || "";
+        }
+        atualizarKpis();
+        renderizarListaClientes();
+        if (clienteSelecionado) selecionarCliente(clienteSelecionado);
+      } catch (e) {
+        mostrarStatus("statusMsg", e.message, "err");
+      }
+    }
+
+    function atualizarKpis() {
+      const chaves = Object.keys(licencasObj);
+      let ativos = 0, vencendo = 0, vencidos = 0;
+      chaves.forEach(k => {
+        const st = avaliarSituacao(licencasObj[k]);
+        if (st.categoria === "ativo") ativos++;
+        else if (st.categoria === "vencendo") vencendo++;
+        else vencidos++;
+      });
+      document.getElementById("kpiTotal").textContent = chaves.length;
+      document.getElementById("kpiAtivos").textContent = ativos;
+      document.getElementById("kpiVencendo").textContent = vencendo;
+      document.getElementById("kpiVencidos").textContent = vencidos;
+    }
+
+    function renderizarListaClientes() {
+      const q = (document.getElementById("buscaCliente").value || "").toLowerCase();
+      const chaves = Object.keys(licencasObj).filter(k => {
+        const nome = (licencasObj[k].cliente_nome || "").toLowerCase();
+        return k.toLowerCase().includes(q) || nome.includes(q);
+      });
+      const el = document.getElementById("listaClientes");
+      if (chaves.length === 0) {
+        el.innerHTML = "<div class='empty-msg'>Nenhum cliente encontrado.</div>";
+        return;
+      }
+      el.innerHTML = chaves.map(k => {
+        const c = licencasObj[k];
+        const st = avaliarSituacao(c);
+        return `
+          <div class="cli-item ${k === clienteSelecionado ? "active" : ""}" onclick="selecionarCliente('${k}')">
+            <div class="cli-head">
+              <span class="cli-name">${c.cliente_nome || k}</span>
+              <span class="badge b-${st.tipo}">${st.label}</span>
+            </div>
+            <div class="cli-meta">Código: <b>${k}</b> • Vence: ${formatarDataBr(c.data_vencimento)}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function selecionarCliente(id) {
+      clienteSelecionado = id;
+      const c = licencasObj[id];
+      if (!c) {
+        document.getElementById("editorVazio").style.display = "block";
+        document.getElementById("editorForm").style.display = "none";
+        return;
+      }
+      document.getElementById("editorVazio").style.display = "none";
+      document.getElementById("editorForm").style.display = "block";
+      document.getElementById("statusSalvar").style.display = "none";
+
+      const st = avaliarSituacao(c);
+      document.getElementById("editorTitulo").textContent = `Cliente: ${id}`;
+      const b = document.getElementById("editorBadgeStatus");
+      b.className = "badge b-" + st.tipo;
+      b.textContent = st.label;
+
+      document.getElementById("cliNome").value = c.cliente_nome || id;
+      document.getElementById("cliAtiva").value = c.ativa === false ? "false" : "true";
+      document.getElementById("cliPlano").value = c.plano || "profissional";
+      document.getElementById("cliVenc").value = c.data_vencimento || dataDaquiADias(30);
+      document.getElementById("cliDiasAviso").value = c.dias_aviso || 5;
+      document.getElementById("cliMsg").value = c.mensagem || "";
+
+      const mods = c.modulos || {};
+      document.getElementById("gridModulosCli").innerHTML = Object.keys(NOMES_MOD).map(k => `
+        <label class="mod-chk">
+          <input type="checkbox" class="chk-m" data-k="${k}" ${mods[k] ? "checked" : ""} />
+          <span>${NOMES_MOD[k]}</span>
+        </label>`).join("");
+
+      renderizarListaClientes();
+    }
+
+    function aplicarPresetPlano(plano) {
+      const p = PRESETS[plano];
+      if (!p) return;
+      document.getElementById("cliPlano").value = plano;
+      document.querySelectorAll(".chk-m").forEach(el => {
+        if (p[el.dataset.k] !== undefined) el.checked = p[el.dataset.k];
+      });
+    }
+
+    function dataDaquiADias(dias, baseIso = null) {
+      const dt = baseIso ? new Date(baseIso + "T00:00:00") : new Date();
+      dt.setDate(dt.getDate() + dias);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function renovarMais30Dias() {
+      const atual = document.getElementById("cliVenc").value;
+      const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      const base = (atual && new Date(atual + "T00:00:00") > hoje) ? atual : null;
+      document.getElementById("cliVenc").value = dataDaquiADias(30, base);
+      document.getElementById("cliAtiva").value = "true";
+      mostrarStatus("statusSalvar", "Data atualizada (+30 dias). Clique em 'Salvar Alterações no GitHub' para confirmar.", "info");
+    }
+
+    function novoCliente() {
+      const cod = prompt("Digite o Código do Novo Cliente (sem espaços, ex: BAR-DO-ZE):");
+      if (!cod || !cod.trim()) return;
+      const chave = cod.trim().toUpperCase().replace(/\s+/g, "-");
+      if (licencasObj[chave]) {
+        selecionarCliente(chave);
+        return;
+      }
+      licencasObj[chave] = {
+        cliente_nome: chave,
+        ativa: true,
+        plano: "profissional",
+        data_vencimento: dataDaquiADias(30),
+        dias_aviso: 5,
+        mensagem: "Sua assinatura vence em breve. Regularize com o suporte.",
+        modulos: { ...PRESETS.profissional }
+      };
+      atualizarKpis();
+      selecionarCliente(chave);
+    }
+
+    function excluirClienteAtual() {
+      if (!clienteSelecionado) return;
+      if (!confirm(`Remover o cliente '${clienteSelecionado}' da lista? Depois clique em Salvar para confirmar no GitHub.`)) return;
+      delete licencasObj[clienteSelecionado];
+      clienteSelecionado = Object.keys(licencasObj)[0] || "";
+      atualizarKpis();
+      renderizarListaClientes();
+      selecionarCliente(clienteSelecionado);
+      salvarNoGitHub(true);
+    }
+
+    async function salvarNoGitHub(silencioso = false) {
+      if (clienteSelecionado && licencasObj[clienteSelecionado] && !silencioso) {
+        const c = licencasObj[clienteSelecionado];
+        c.cliente_nome = document.getElementById("cliNome").value.trim() || clienteSelecionado;
+        c.ativa = document.getElementById("cliAtiva").value === "true";
+        c.plano = document.getElementById("cliPlano").value;
+        c.data_vencimento = document.getElementById("cliVenc").value;
+        c.dias_aviso = parseInt(document.getElementById("cliDiasAviso").value || "5", 10);
+        c.mensagem = document.getElementById("cliMsg").value.trim();
+        c.modulos = {};
+        document.querySelectorAll(".chk-m").forEach(el => { c.modulos[el.dataset.k] = el.checked; });
+      }
+
+      const owner = document.getElementById("ghOwner").value.trim();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const token = document.getElementById("ghToken").value.trim();
+
+      mostrarStatus("statusSalvar", "Salvando alterações no GitHub...", "info");
+      try {
+        const payload = {
+          message: `Atualiza licencas.json pelo Painel do Proprietario (${clienteSelecionado || "lista"})`,
+          content: toBase64Utf8(JSON.stringify(licencasObj, null, 2))
+        };
+        if (arquivoSha) payload.sha = arquivoSha;
+
+        const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/licencas.json`, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!r.ok) {
+          throw new Error(`Erro HTTP ${r.status} ao salvar. Verifique se sua chave tem permissão de escrita (repo / Contents: Read and write).`);
+        }
+
+        const res = await r.json();
+        arquivoSha = res.content.sha;
+        atualizarKpis();
+        renderizarListaClientes();
+        if (clienteSelecionado) selecionarCliente(clienteSelecionado);
+        mostrarStatus("statusSalvar", "Salvo no GitHub com sucesso! O cliente receberá as alterações ao sincronizar.", "ok");
+      } catch (e) {
+        mostrarStatus("statusSalvar", e.message, "err");
+      }
+    }
+
+    // Se já houver chave salva no celular/PC, conecta automaticamente ao abrir
+    if (document.getElementById("ghToken").value.trim()) {
+      carregarLicencas();
+    }
+  </script>
+</body>
+</html>
