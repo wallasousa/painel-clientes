@@ -13,9 +13,9 @@
       --border: #263554;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --ok: #16a34a;
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --ok: #10b981;
       --ok-bg: rgba(22, 163, 74, 0.16);
       --warn: #f59e0b;
       --warn-bg: rgba(245, 158, 11, 0.16);
@@ -230,7 +230,7 @@
         <button class="btn-sec btn-sm" onclick="limparChaveSalva()">Limpar Chave</button>
       </div>
       <div class="row">
-        <div><label>Usuário do GitHub</label><input id="ghOwner" value="wallasousa" /></div>
+        <div><label>Usuário do GitHub</label><input id="ghOwner" value="" placeholder="seu-usuario-github" /></div>
         <div><label>Repositório Privado do PDV</label><input id="ghRepo" value="pdv-lanchonete" /></div>
       </div>
       <label>Chave de Acesso do GitHub (salva apenas neste aparelho)</label>
@@ -279,7 +279,7 @@
               <div><label>Nome do Estabelecimento</label><input id="cliNome" /></div>
               <div>
                 <label>Situação da Assinatura</label>
-                <select id="cliAtiva">
+                <select id="cliAtiva" onchange="aoMudarStatusAssinatura(this.value)">
                   <option value="true">Ativa (Liberada)</option>
                   <option value="false">Suspensa</option>
                 </select>
@@ -290,9 +290,9 @@
               <div>
                 <label>Plano Contratado</label>
                 <select id="cliPlano" onchange="aplicarPresetPlano(this.value)">
-                  <option value="basico">Plano Básico</option>
-                  <option value="profissional">Plano Profissional</option>
-                  <option value="enterprise">Plano Completo + Nota Fiscal</option>
+                  <option value="essencial">1. Essencial (R$ 69,90/mês)</option>
+                  <option value="profissional">2. Profissional ⭐ (R$ 139,90/mês)</option>
+                  <option value="enterprise">3. Enterprise Completo (R$ 229,90/mês)</option>
                 </select>
               </div>
               <div><label>Avisar quantos dias antes?</label><input type="number" id="cliDiasAviso" value="5" min="1" max="30" /></div>
@@ -306,11 +306,21 @@
             <label>Mensagem de Lembrete no PDV</label>
             <input id="cliMsg" placeholder="Ex: Sua assinatura vence em breve." />
 
-            <label style="margin-top:14px;">Recursos Liberados (Toque para ligar/desligar)</label>
+            <label style="margin-top:14px;">Segmento(s) do Cliente (1 incluso no plano • +R$ 29,90 por segmento extra)</label>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; margin-bottom:6px;" id="boxSegmentosCliente">
+              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="lanchonete" style="width:auto;" onchange="aplicarSegmentosEPlano()" />🍔 Lanchonete</label>
+              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="restaurante" style="width:auto;" onchange="aplicarSegmentosEPlano()" />🍛 Restaurante / Almoço</label>
+              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="barbearia" style="width:auto;" onchange="aplicarSegmentosEPlano()" />✂️ Barbearia / Salão</label>
+              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="construcao" style="width:auto;" onchange="aplicarSegmentosEPlano()" />🧱 Material de Construção</label>
+              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="mercado" style="width:auto;" onchange="aplicarSegmentosEPlano()" />🥖 Mercado / Padaria</label>
+            </div>
+            <div id="lblResumoValorSegmento" style="font-size:0.82rem; font-weight:700; color:#5eead4; background:rgba(13,148,136,0.16); border:1px solid rgba(20,184,166,0.4); border-radius:10px; padding:8px 12px; margin-bottom:10px;"></div>
+
+            <label style="margin-top:10px;">Recursos Liberados (Toque para ligar/desligar)</label>
             <div class="preset-bar">
-              <button class="btn-sec btn-sm" type="button" onclick="aplicarPresetPlano('basico')">Básico</button>
-              <button class="btn-sec btn-sm" type="button" onclick="aplicarPresetPlano('profissional')">Profissional</button>
-              <button class="btn-sec btn-sm" type="button" onclick="aplicarPresetPlano('enterprise')">Tudo + Fiscal</button>
+              <button class="btn-sec btn-sm" type="button" onclick="aplicarPresetPlano('essencial')">1. Essencial</button>
+              <button class="btn-sec btn-sm" type="button" onclick="aplicarPresetPlano('profissional')">2. Profissional ⭐</button>
+              <button class="btn-sec btn-sm" type="button" onclick="aplicarPresetPlano('enterprise')">3. Enterprise</button>
             </div>
             <div class="mod-grid" id="gridModulosCli"></div>
 
@@ -342,23 +352,29 @@
       mod_lucro_cmv: "Custo & Lucro Real (CMV)",
       mod_importar_xml: "Importação XML (NF-e)",
       mod_kds_cozinha: "Tela de Cozinha (KDS)",
-      mod_financeiro_fiado: "Financeiro & Fiado Digital",
+      mod_financeiro_fiado: "Financeiro (Contas a Pagar)",
       mod_cardapio_digital: "Cardápio Digital Próprio",
       mod_adicionais_combos: "Adicionais Pagos & Combos",
-      mod_fidelidade: "Fidelidade & Cashback",
       mod_garcom_comissao: "Comissão Garçom & 10%",
       mod_etiquetas: "Etiquetas QR / Barras",
-      mod_motoboys: "Motoboys & Taxa Bairro",
+      mod_motoboys: "Entregas & Motoboys",
+      mod_autoatendimento: "Totem / Autoatendimento",
+      mod_acesso_externo: "Acesso Externo (Cloudflare)",
+      mod_orcamentos: "Orçamentos (Material/Depósito)",
+      mod_agendamento: "Agenda / Reserva de Mesa",
       mod_fiscal_nfce: "Nota Fiscal (NFC-e)"
     };
     const PRESETS = {
-      basico: { mod_almoco: false, mod_mesas: false, mod_dashboard: false, mod_whatsapp: false, mod_estoque: true, mod_impressora: true, mod_maquininha: false, mod_qrcode: true, mod_multi_unidade: false, mod_ifood: false, mod_fiscal_nfce: false },
-      profissional: { mod_almoco: true, mod_mesas: true, mod_dashboard: true, mod_whatsapp: true, mod_estoque: true, mod_impressora: true, mod_maquininha: true, mod_qrcode: true, mod_multi_unidade: true, mod_ifood: false, mod_fiscal_nfce: false },
-      enterprise: { mod_almoco: true, mod_mesas: true, mod_dashboard: true, mod_whatsapp: true, mod_estoque: true, mod_impressora: true, mod_maquininha: true, mod_qrcode: true, mod_multi_unidade: true, mod_ifood: true, mod_fiscal_nfce: true }
+      essencial: { mod_almoco: false, mod_mesas: false, mod_dashboard: false, mod_whatsapp: false, mod_estoque: true, mod_impressora: true, mod_maquininha: true, mod_qrcode: true, mod_multi_unidade: false, mod_ifood: false, mod_lucro_cmv: false, mod_importar_xml: false, mod_kds_cozinha: false, mod_financeiro_fiado: true, mod_cardapio_digital: false, mod_adicionais_combos: false, mod_garcom_comissao: false, mod_etiquetas: true, mod_motoboys: false, mod_autoatendimento: false, mod_agendamento: false, mod_fiscal_nfce: false },
+      basico: { mod_almoco: false, mod_mesas: false, mod_dashboard: false, mod_whatsapp: false, mod_estoque: true, mod_impressora: true, mod_maquininha: true, mod_qrcode: true, mod_multi_unidade: false, mod_ifood: false, mod_lucro_cmv: false, mod_importar_xml: false, mod_kds_cozinha: false, mod_financeiro_fiado: true, mod_cardapio_digital: false, mod_adicionais_combos: false, mod_garcom_comissao: false, mod_etiquetas: true, mod_motoboys: false, mod_autoatendimento: false, mod_agendamento: false, mod_fiscal_nfce: false },
+      barbearia: { mod_almoco: false, mod_mesas: false, mod_dashboard: true, mod_whatsapp: true, mod_estoque: true, mod_impressora: true, mod_maquininha: true, mod_qrcode: true, mod_multi_unidade: false, mod_ifood: false, mod_lucro_cmv: true, mod_importar_xml: false, mod_kds_cozinha: false, mod_financeiro_fiado: true, mod_cardapio_digital: false, mod_adicionais_combos: false, mod_garcom_comissao: false, mod_etiquetas: false, mod_motoboys: false, mod_autoatendimento: false, mod_agendamento: true, mod_fiscal_nfce: false },
+      lanchonete_bar: { mod_almoco: true, mod_mesas: true, mod_dashboard: true, mod_whatsapp: true, mod_estoque: true, mod_impressora: true, mod_maquininha: true, mod_qrcode: true, mod_multi_unidade: false, mod_ifood: false, mod_lucro_cmv: true, mod_importar_xml: false, mod_kds_cozinha: true, mod_financeiro_fiado: true, mod_cardapio_digital: true, mod_adicionais_combos: true, mod_garcom_comissao: true, mod_etiquetas: true, mod_motoboys: false, mod_autoatendimento: false, mod_agendamento: true, mod_fiscal_nfce: false },
+      profissional: { mod_almoco: true, mod_mesas: true, mod_dashboard: true, mod_whatsapp: true, mod_estoque: true, mod_impressora: true, mod_maquininha: true, mod_qrcode: true, mod_multi_unidade: false, mod_ifood: false, mod_lucro_cmv: true, mod_importar_xml: true, mod_kds_cozinha: true, mod_financeiro_fiado: true, mod_cardapio_digital: true, mod_adicionais_combos: true, mod_garcom_comissao: true, mod_etiquetas: true, mod_motoboys: true, mod_autoatendimento: true, mod_agendamento: true, mod_fiscal_nfce: false },
+      enterprise: { mod_almoco: true, mod_mesas: true, mod_dashboard: true, mod_whatsapp: true, mod_estoque: true, mod_impressora: true, mod_maquininha: true, mod_qrcode: true, mod_multi_unidade: true, mod_ifood: true, mod_lucro_cmv: true, mod_importar_xml: true, mod_kds_cozinha: true, mod_financeiro_fiado: true, mod_cardapio_digital: true, mod_adicionais_combos: true, mod_garcom_comissao: true, mod_etiquetas: true, mod_motoboys: true, mod_autoatendimento: true, mod_agendamento: true, mod_fiscal_nfce: true }
     };
 
     let licencasObj = {}, arquivoSha = "", clienteSelecionado = "", filtroAtual = "todos";
-    document.getElementById("ghOwner").value = localStorage.getItem("prop_gh_owner") || "wallasousa";
+    document.getElementById("ghOwner").value = localStorage.getItem("prop_gh_owner") || "";
     document.getElementById("ghRepo").value = localStorage.getItem("prop_gh_repo") || "pdv-lanchonete";
     document.getElementById("ghToken").value = localStorage.getItem("prop_gh_token") || "";
 
@@ -508,6 +524,9 @@
       document.getElementById("cliVenc").value = c.data_vencimento || dataDaquiADias(30);
       document.getElementById("cliDiasAviso").value = c.dias_aviso || 5;
       document.getElementById("cliMsg").value = c.mensagem || "";
+      const segsSalvos = Array.isArray(c.segmentos) ? c.segmentos : ["lanchonete"];
+      document.querySelectorAll(".chk-seg").forEach(el => { el.checked = segsSalvos.includes(el.value); });
+      atualizarResumoPrecoSegmento();
       const mods = c.modulos || {};
       document.getElementById("gridModulosCli").innerHTML = Object.keys(NOMES_MOD).map(k => `
         <label class="mod-switch-card">
@@ -520,7 +539,76 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
+    const SEGMENTOS_MODULOS = {
+      lanchonete: ["mod_mesas", "mod_kds_cozinha", "mod_adicionais_combos", "mod_cardapio_digital", "mod_motoboys", "mod_garcom_comissao"],
+      restaurante: ["mod_almoco", "mod_mesas", "mod_kds_cozinha", "mod_adicionais_combos", "mod_cardapio_digital", "mod_garcom_comissao"],
+      barbearia: ["mod_agendamento"],
+      construcao: ["mod_orcamentos", "mod_importar_xml", "mod_etiquetas"],
+      mercado: ["mod_importar_xml", "mod_etiquetas"]
+    };
+    const PRECOS_PLANO_BASE = { essencial: 69.90, basico: 69.90, barbearia: 89.90, lanchonete_bar: 119.90, profissional: 139.90, enterprise: 229.90 };
+
+    function atualizarResumoPrecoSegmento() {
+      const plano = document.getElementById("cliPlano")?.value || "essencial";
+      const segs = Array.from(document.querySelectorAll(".chk-seg:checked")).map(el => el.value);
+      const base = PRECOS_PLANO_BASE[plano] || 69.90;
+      const extras = Math.max(0, segs.length - 1);
+      const total = base + (extras * 29.90);
+      const lbl = document.getElementById("lblResumoValorSegmento");
+      if (lbl) {
+        lbl.textContent = `Valor sugerido: R$ ${total.toFixed(2).replace(".", ",")}/mês (${segs.length || 1} segmento(s)${extras > 0 ? ` — inclui +${extras} extra(s) de R$ 29,90` : " incluso no plano"})`;
+      }
+    }
+
+    function aplicarSegmentosEPlano() {
+      const plano = document.getElementById("cliPlano")?.value || "essencial";
+      const segs = Array.from(document.querySelectorAll(".chk-seg:checked")).map(el => el.value);
+      const baseMods = {
+        mod_estoque: true, mod_impressora: true, mod_maquininha: true, mod_qrcode: true, mod_financeiro_fiado: true,
+        mod_dashboard: plano !== "essencial" && plano !== "basico",
+        mod_whatsapp: plano !== "essencial" && plano !== "basico",
+        mod_lucro_cmv: plano !== "essencial" && plano !== "basico",
+        mod_autoatendimento: plano === "profissional" || plano === "enterprise",
+        mod_multi_unidade: plano === "enterprise",
+        mod_ifood: plano === "enterprise",
+        mod_fiscal_nfce: plano === "enterprise",
+        mod_acesso_externo: plano === "enterprise",
+        mod_almoco: false, mod_mesas: false, mod_kds_cozinha: false, mod_adicionais_combos: false,
+        mod_cardapio_digital: false, mod_garcom_comissao: false, mod_motoboys: false,
+        mod_etiquetas: false, mod_importar_xml: false, mod_orcamentos: false, mod_agendamento: false
+      };
+      segs.forEach(s => {
+        (SEGMENTOS_MODULOS[s] || []).forEach(mk => {
+          if (plano === "essencial" || plano === "basico") {
+            // No Essencial, libera o núcleo do segmento sem recursos avançados (ex: delivery/cardápio digital)
+            if (!["mod_cardapio_digital", "mod_motoboys", "mod_autoatendimento"].includes(mk)) baseMods[mk] = true;
+          } else {
+            baseMods[mk] = true;
+          }
+        });
+      });
+      document.querySelectorAll(".chk-m").forEach(el => {
+        if (el.dataset.k in baseMods) el.checked = Boolean(baseMods[el.dataset.k]);
+      });
+      atualizarResumoPrecoSegmento();
+    }
+
+    function aoMudarStatusAssinatura(val) {
+      const inp = document.getElementById("cliMsg");
+      if (!inp) return;
+      const atual = inp.value.trim().toLowerCase();
+      if (val === "false") {
+        if (!atual || atual.includes("licença ativa") || atual.includes("licenca ativa") || atual.includes("vence em breve")) {
+          inp.value = "Sua assinatura está suspensa. Entre em contato com o suporte para regularizar.";
+        }
+      } else {
+        if (atual.includes("suspens")) {
+          inp.value = "Sua assinatura vence em breve. Regularize para manter todos os recursos ativos.";
+        }
+      }
+    }
     function aplicarPresetPlano(plano) {
+      if (document.querySelectorAll(".chk-seg:checked").length > 0) { aplicarSegmentosEPlano(); return; }
       const p = PRESETS[plano]; if (!p) return;
       document.getElementById("cliPlano").value = plano;
       document.querySelectorAll(".chk-m").forEach(el => { if (p[el.dataset.k] !== undefined) el.checked = p[el.dataset.k]; });
@@ -556,7 +644,14 @@
         c.plano = document.getElementById("cliPlano").value;
         c.data_vencimento = document.getElementById("cliVenc").value;
         c.dias_aviso = parseInt(document.getElementById("cliDiasAviso").value || "5", 10);
-        c.mensagem = document.getElementById("cliMsg").value.trim();
+        let msgFinal = document.getElementById("cliMsg").value.trim();
+        if (!c.ativa && (!msgFinal || msgFinal.toLowerCase().includes("licença ativa") || msgFinal.toLowerCase().includes("licenca ativa"))) {
+          msgFinal = "Sua assinatura está suspensa. Entre em contato com o suporte para regularizar.";
+          document.getElementById("cliMsg").value = msgFinal;
+        }
+        c.mensagem = msgFinal;
+        c.segmentos = Array.from(document.querySelectorAll(".chk-seg:checked")).map(el => el.value);
+        if (c.segmentos.length === 0) c.segmentos = ["lanchonete"];
         c.modulos = {};
         document.querySelectorAll(".chk-m").forEach(el => { c.modulos[el.dataset.k] = el.checked; });
       }
