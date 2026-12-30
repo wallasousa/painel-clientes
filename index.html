@@ -307,12 +307,15 @@
             <input id="cliMsg" placeholder="Ex: Sua assinatura vence em breve." />
 
             <label style="margin-top:14px;">Segmento(s) do Cliente (1 incluso no plano • +R$ 29,90 por segmento extra)</label>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; margin-bottom:6px;" id="boxSegmentosCliente">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; margin-bottom:8px;" id="boxSegmentosCliente">
               <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="lanchonete" style="width:auto;" onchange="aplicarSegmentosEPlano()" />🍔 Lanchonete</label>
               <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="restaurante" style="width:auto;" onchange="aplicarSegmentosEPlano()" />🍛 Restaurante / Almoço</label>
-              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="barbearia" style="width:auto;" onchange="aplicarSegmentosEPlano()" />✂️ Barbearia / Salão</label>
+              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="bar_petiscaria" style="width:auto;" onchange="aplicarSegmentosEPlano()" />🍺 Bar & Petiscaria</label>
+              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="padaria" style="width:auto;" onchange="aplicarSegmentosEPlano()" />🥐 Padaria & Cafeteria</label>
+              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="mercado" style="width:auto;" onchange="aplicarSegmentosEPlano()" />🛒 Mercado / Mercearia</label>
+              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="deposito_estoque" style="width:auto;" onchange="aplicarSegmentosEPlano()" />📦 Depósito / Estoque</label>
               <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="construcao" style="width:auto;" onchange="aplicarSegmentosEPlano()" />🧱 Material de Construção</label>
-              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="mercado" style="width:auto;" onchange="aplicarSegmentosEPlano()" />🥖 Mercado / Padaria</label>
+              <label style="display:inline-flex; align-items:center; gap:6px; background:#1c2947; color:#f8fafc; border:1px solid #2d3f63; border-radius:999px; padding:7px 13px; margin:0; cursor:pointer; font-size:0.82rem; font-weight:700;"><input type="checkbox" class="chk-seg" value="barbearia" style="width:auto;" onchange="aplicarSegmentosEPlano()" />✂️ Barbearia / Salão</label>
             </div>
             <div id="lblResumoValorSegmento" style="font-size:0.82rem; font-weight:700; color:#5eead4; background:rgba(13,148,136,0.16); border:1px solid rgba(20,184,166,0.4); border-radius:10px; padding:8px 12px; margin-bottom:10px;"></div>
 
@@ -542,9 +545,12 @@
     const SEGMENTOS_MODULOS = {
       lanchonete: ["mod_mesas", "mod_kds_cozinha", "mod_adicionais_combos", "mod_cardapio_digital", "mod_motoboys", "mod_garcom_comissao"],
       restaurante: ["mod_almoco", "mod_mesas", "mod_kds_cozinha", "mod_adicionais_combos", "mod_cardapio_digital", "mod_garcom_comissao"],
-      barbearia: ["mod_agendamento"],
+      bar_petiscaria: ["mod_mesas", "mod_kds_cozinha", "mod_garcom_comissao", "mod_cardapio_digital"],
+      padaria: ["mod_etiquetas", "mod_importar_xml", "mod_cardapio_digital"],
+      mercado: ["mod_importar_xml", "mod_etiquetas"],
+      deposito_estoque: ["mod_orcamentos", "mod_importar_xml", "mod_etiquetas"],
       construcao: ["mod_orcamentos", "mod_importar_xml", "mod_etiquetas"],
-      mercado: ["mod_importar_xml", "mod_etiquetas"]
+      barbearia: ["mod_agendamento"]
     };
     const PRECOS_PLANO_BASE = { essencial: 69.90, basico: 69.90, barbearia: 89.90, lanchonete_bar: 119.90, profissional: 139.90, enterprise: 229.90 };
 
